@@ -139,7 +139,7 @@ static char *extract_upload_url(const char *response)
             if (data)
                 value = cJSON_GetObjectItemCaseSensitive(data, "url");
         }
-        if (cJSON_IsString(value) && is_http_url(value->valuestring))
+        if (value && cJSON_IsString(value) && is_http_url(value->valuestring))
             url = xstrdup(value->valuestring);
         cJSON_Delete(json);
     }

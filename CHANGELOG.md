@@ -13,6 +13,7 @@ v1.0.0 (2026-11-29)
   returns an actual HTTP(S) URL
 * Shortened the default progress bar to ten characters so it fits the
   presence description
+* Removed the secondary small state icon overlay from the presence
 * Added generic MPRIS metadata placeholders and a title length limit
 * Fixed player prioritization so the last active player wins within a group
 * Configuration now merges user values with built-in defaults and reloads

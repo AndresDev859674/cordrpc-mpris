@@ -196,8 +196,6 @@ static void add_assets(cJSON *activity, const char *player_name, const Player *p
     if (large_image) {
         cJSON_AddStringToObject(assets, "large_image", large_image);
         cJSON_AddStringToObject(assets, "large_text", large_text ? large_text : player_name);
-        cJSON_AddStringToObject(assets, "small_image", state_lower);
-        cJSON_AddStringToObject(assets, "small_text", state_name);
     } else {
         const char *icon = player_icon(player_name);
         char hover[512];
@@ -207,8 +205,6 @@ static void add_assets(cJSON *activity, const char *player_name, const Player *p
             snprintf(hover, sizeof(hover), "%s (%s)", player_name, state_name);
         cJSON_AddStringToObject(assets, "large_image", icon ? icon : state_lower);
         cJSON_AddStringToObject(assets, "large_text", hover);
-        cJSON_AddStringToObject(assets, "small_image", state_lower);
-        cJSON_AddStringToObject(assets, "small_text", state_name);
     }
     free(override_image);
     free(uploaded_art);
