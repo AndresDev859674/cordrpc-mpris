@@ -1,0 +1,59 @@
+[global]
+# Enable debug level logging or configure level directly
+debug = false
+log_level = "WARNING"
+
+# Seconds between MPRIS polls
+poll_interval = 10
+# Seconds to wait before retrying a Discord connection
+reconnect_wait = 1
+
+# The following can be overridden per player.
+[options]
+# Whether to show status for paused players.
+show_paused = true
+# Whether to show status for previously active and now stopped player.
+show_stopped = false
+# Available values are: "elapsed", "remaining" or "none".
+show_time = "elapsed"
+
+# Show album art as the large image. HTTP(S) covers are used directly;
+# local covers are uploaded to image_host. Disable this if you do not want
+# local cover files sent to the configured image host.
+upload_images = true
+image_host = "https://uguu.se/upload.php"
+
+# Whether to ignore a player. Supposed to be overridden.
+ignore = false
+# Maximum number of characters in the title field
+max_title_len = 64
+
+# Format strings. Available placeholders: artist, albumArtist, title, album,
+# position, length, player, state, bar (alias: progress), percent and any
+# MPRIS metadata key with ':' replaced by '_' (e.g. xesam_url).
+details = "{title}\nby {artist}"
+state_playing = "{state} {bar} {percent}%"
+state_paused = "{state} {bar} {percent}%"
+state_stopped = "{state}"
+
+# Compact text progress bar shown in the state field when position and length exist.
+progress_bar = true
+progress_bar_width = 10
+progress_bar_filled = "━"
+progress_bar_empty = "─"
+progress_bar_head = "▶"
+
+# Fallback large icon, used when the player has no cover art. Discord asset
+# keys, http(s) URLs and local files are accepted; URLs are rewritten by
+# Discord without needing the Developer Portal.
+large_image = "https://placehold.co/256x256/1db954/ffffff/png?text=MPRIS"
+large_image_text = "MPRIS"
+# Use "override" to force this icon even when cover art is available.
+large_image_mode = "fallback"
+
+# You can override any of the [options] options
+# for each player individually.
+# The player name to use as the key
+# is shown in your Discord Rich Presence (hover the icons).
+[player.Spotify]
+ignore = true

@@ -1,0 +1,16 @@
+# Compiled artifacts
+*.o
+*.a
+*.so
+discordrp-mpris
+tests/test_core
+tests/test_core.o
+tests/test_ipc
+tests/test_ipc.o
+
+# Build directories
+build/
+builddir/
+
+# Editor noise
+*~
