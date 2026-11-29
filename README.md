@@ -2,10 +2,6 @@
 
 > This is a fork of https://github.com/FichteFoll/discordrp-mpris but in C and improved :)
 
-| User Modal          | Popout Modal          |
-|---------------------|-----------------------|
-| ![][img-user-modal] | ![][img-popout-modal] |
-
 `discordrp-mpris-clang` provides Discord Rich Presence for music and other media
 exposed through the [mpris2][] D-Bus interface. It runs in the background
 alongside your Discord client and media players. Multiple players are
