@@ -31,6 +31,8 @@ max_title_len = 64
 # Format strings. Available placeholders: artist, albumArtist, title, album,
 # position, length, player, state, bar (alias: progress), percent and any
 # MPRIS metadata key with ':' replaced by '_' (e.g. xesam_url).
+# Name shown after "Listening to" in Discord.
+activity_name = "{title} (mpris2)"
 details = "{title}"
 state_playing = "{state} {bar} {percent}%"
 state_paused = "{state} {bar} {percent}%"

@@ -30,6 +30,8 @@ static void test_config(void)
           strcmp(config_global_str(&config, "log_level", ""), "WARNING") == 0);
     CHECK(config_opt_bool(&config, "show_paused", false));
     CHECK(!config_opt_bool(&config, "show_stopped", true));
+    CHECK(strcmp(config_opt_str(&config, "activity_name", ""),
+                 "{title} (mpris2)") == 0);
     CHECK(strcmp(config_opt_str(&config, "details", ""), "{title}") == 0);
     CHECK(strcmp(config_opt_str(&config, "state_playing", ""),
                  "{state} {bar} {percent}%") == 0);

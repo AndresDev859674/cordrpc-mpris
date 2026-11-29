@@ -18,6 +18,8 @@ v1.0.0 (2026-11-29)
   "Listening to ..." with the track in the `details` field
 * Moved the artist out of `details`; `large_image_text` now renders as
   `Artist | Player` on the caption line below the progress bar
+* Added a configurable `activity_name` so the header reads
+  `Listening to <track> (mpris2)` instead of `Media (mpris2)`
 * Added generic MPRIS metadata placeholders and a title length limit
 * Fixed player prioritization so the last active player wins within a group
 * Configuration now merges user values with built-in defaults and reloads

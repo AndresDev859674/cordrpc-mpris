@@ -28,6 +28,7 @@ static const char DEFAULT_CONFIG[] =
     "image_host = \"https://uguu.se/upload.php\"\n"
     "ignore = false\n"
     "max_title_len = 64\n"
+    "activity_name = \"{title} (mpris2)\"\n"
     "details = \"{title}\"\n"
     "state_playing = \"{state} {bar} {percent}%\"\n"
     "state_paused = \"{state} {bar} {percent}%\"\n"

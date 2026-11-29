@@ -91,8 +91,8 @@ for the full list of options.
 
 ### Placeholders
 
-`details`, `state_playing`, `state_paused` and `state_stopped` support these
-placeholders:
+`activity_name`, `details`, `state_playing`, `state_paused` and `state_stopped`
+support these placeholders:
 
 | Placeholder | Meaning |
 |-------------|---------|
@@ -116,6 +116,7 @@ artist and player name live there:
 
 ```toml
 [options]
+activity_name = "{title} (mpris2)"
 details = "{title}"
 state_playing = "{state} {bar} {percent}%"
 large_image_text = "{artist} | {player}"

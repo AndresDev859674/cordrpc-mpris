@@ -338,14 +338,19 @@ static cJSON *build_activity(App *app, const Player *player, const Metadata *met
                                                   "{artist} | {player}");
     char *large_text = format_template(&replacements, large_text_fmt, DRP_FIELD_MAX);
 
+    const char *name_fmt = config_opt_str(config, "activity_name", "{title} (mpris2)");
+    char *name = format_template(&replacements, name_fmt, DRP_FIELD_MAX);
+
     cJSON *activity = cJSON_CreateObject();
     /* Discord activity type 2 = Listening, so the details field is shown as
        the track being listened to instead of a game being played. */
     cJSON_AddNumberToObject(activity, "type", 2);
+    cJSON_AddStringToObject(activity, "name", name);
     cJSON_AddStringToObject(activity, "details", details);
     cJSON_AddStringToObject(activity, "state", state);
     free(details);
     free(state);
+    free(name);
 
     cJSON *timestamps = cJSON_AddObjectToObject(activity, "timestamps");
     if (have_progress && player->status == PLAYBACK_PLAYING) {
