@@ -14,6 +14,10 @@ v1.0.0 (2026-11-29)
 * Shortened the default progress bar to ten characters so it fits the
   presence description
 * Removed the secondary small state icon overlay from the presence
+* Set the Discord activity type to Listening (`2`) so the presence appears as
+  "Listening to ..." with the track in the `details` field
+* Moved the artist out of `details`; `large_image_text` now renders as
+  `Artist | Player` on the caption line below the progress bar
 * Added generic MPRIS metadata placeholders and a title length limit
 * Fixed player prioritization so the last active player wins within a group
 * Configuration now merges user values with built-in defaults and reloads

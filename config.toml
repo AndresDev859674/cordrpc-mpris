@@ -31,7 +31,7 @@ max_title_len = 64
 # Format strings. Available placeholders: artist, albumArtist, title, album,
 # position, length, player, state, bar (alias: progress), percent and any
 # MPRIS metadata key with ':' replaced by '_' (e.g. xesam_url).
-details = "{title}\nby {artist}"
+details = "{title}"
 state_playing = "{state} {bar} {percent}%"
 state_paused = "{state} {bar} {percent}%"
 state_stopped = "{state}"
@@ -47,7 +47,8 @@ progress_bar_head = "▶"
 # keys, http(s) URLs and local files are accepted; URLs are rewritten by
 # Discord without needing the Developer Portal.
 large_image = "https://placehold.co/256x256/1db954/ffffff/png?text=MPRIS"
-large_image_text = "MPRIS"
+# Caption Discord displays under the progress bar.
+large_image_text = "{artist} | {player}"
 # Use "override" to force this icon even when cover art is available.
 large_image_mode = "fallback"
 

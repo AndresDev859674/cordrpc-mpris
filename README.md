@@ -13,6 +13,7 @@ This is a C implementation: no Python runtime or Python packages are needed.
 ## Features
 
 - Automatic player selection with per-player overrides
+- Discord's **Listening** activity type, with the track in the `details` field
 - Artist, title, album, position and duration in the presence fields
 - A live **text progress bar** and percentage while a track is playing
 - Elapsed or remaining time via Discord's timestamps
@@ -102,12 +103,23 @@ placeholders:
 | `{position}` | elapsed time as `m:ss` |
 | `{length}` | track length as `m:ss` |
 | `{state}` | `Playing`, `Paused`, `Stopped` or `Unknown` |
-| `{player}` | player identity |
+| `{player}` | friendly player name (e.g. `VLC Media Player`) |
 | `{bar}` / `{progress}` | text progress bar |
 | `{percent}` | playback percentage (without `%`) |
 
 Any MPRIS metadata key can also be used with `:` replaced by `_`, for example
 `{xesam_url}`.
+
+By default, `details` contains only the title. Discord renders
+`large_image_text` as the caption directly below the progress bar, so the
+artist and player name live there:
+
+```toml
+[options]
+details = "{title}"
+state_playing = "{state} {bar} {percent}%"
+large_image_text = "{artist} | {player}"
+```
 
 Example with a compact progress display:
 
@@ -137,7 +149,7 @@ is used:
 ```toml
 [options]
 large_image = "https://example.com/my-mpris-icon.png"
-large_image_text = "MPRIS"
+large_image_text = "{artist} | {player}"  # caption under the progress bar
 ```
 
 `large_image` also accepts a Discord asset key such as `playing` or `vlc`, or

@@ -1,5 +1,6 @@
 #include "app.h"
 
+#include <ctype.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,6 +57,68 @@ static const char *player_icon(const char *name)
             return PLAYER_ICONS[i].icon;
     }
     return NULL;
+}
+
+static bool contains_ci(const char *haystack, const char *needle)
+{
+    if (!haystack || !needle || !*needle)
+        return false;
+    for (; *haystack; haystack++) {
+        const char *h = haystack;
+        const char *n = needle;
+        while (*h && *n &&
+               tolower((unsigned char)*h) == tolower((unsigned char)*n)) {
+            h++;
+            n++;
+        }
+        if (!*n)
+            return true;
+    }
+    return false;
+}
+
+/* MPRIS Identity is localized (e.g. "Reproductor multimedia VLC"), so use a
+   stable display name for known players in presence text. playerctld proxies
+   the active player, so match the Identity as well as the bus name. */
+static const char *player_display_name(const Player *player)
+{
+    static const struct {
+        const char *bus_token;
+        const char *display;
+    } names[] = {
+        { ".vlc", "VLC Media Player" },
+        { ".mpv", "mpv" },
+        { ".firefox", "Firefox" },
+        { ".clementine", "Clementine" },
+        { ".mpd", "Music Player Daemon" },
+        { ".smplayer", "SMPlayer" },
+        { ".lollypop", "Lollypop" },
+        { ".spotify", "Spotify" },
+    };
+
+    if (player && player->bus_name) {
+        for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+            if (strstr(player->bus_name, names[i].bus_token))
+                return names[i].display;
+        }
+    }
+    if (player && player->name) {
+        if (contains_ci(player->name, "vlc"))
+            return "VLC Media Player";
+        if (contains_ci(player->name, "mpv"))
+            return "mpv";
+        if (contains_ci(player->name, "firefox"))
+            return "Firefox";
+        if (contains_ci(player->name, "clementine"))
+            return "Clementine";
+        if (contains_ci(player->name, "smplayer"))
+            return "SMPlayer";
+        if (contains_ci(player->name, "lollypop"))
+            return "Lollypop";
+        if (contains_ci(player->name, "spotify"))
+            return "Spotify";
+    }
+    return (player && player->name && *player->name) ? player->name : "Unknown";
 }
 
 void app_init(App *app, Config *config, Mpris *mpris, Discord *discord)
@@ -146,13 +209,12 @@ static char *resolve_image_value(const char *value)
 }
 
 static void add_assets(cJSON *activity, const char *player_name, const Player *player,
-                       const Metadata *metadata, const Config *config)
+                       const Metadata *metadata, const Config *config,
+                       const char *large_text)
 {
     cJSON *assets = cJSON_AddObjectToObject(activity, "assets");
-    const char *state_name = playback_status_name(player->status);
     const char *state_lower = playback_status_lower(player->status);
     const char *large_image = NULL;
-    const char *large_text = NULL;
     char *override_image = NULL;
     char *uploaded_art = NULL;
 
@@ -173,8 +235,6 @@ static void add_assets(cJSON *activity, const char *player_name, const Player *p
             log_message(DRP_LOG_DEBUG, "app",
                         "Local cover art ignored; enable upload_images to show it");
         }
-        if (large_image)
-            large_text = player_name;
     }
 
     const char *override = config_player_str(config, player_name, "large_image", NULL);
@@ -186,26 +246,16 @@ static void add_assets(cJSON *activity, const char *player_name, const Player *p
         } else {
             override_image = resolved;
         }
-        if (override_image) {
+        if (override_image)
             large_image = override_image;
-            large_text = config_player_str(config, player_name,
-                                           "large_image_text", "MPRIS");
-        }
     }
 
-    if (large_image) {
-        cJSON_AddStringToObject(assets, "large_image", large_image);
-        cJSON_AddStringToObject(assets, "large_text", large_text ? large_text : player_name);
-    } else {
+    if (!large_image) {
         const char *icon = player_icon(player_name);
-        char hover[512];
-        if (icon)
-            snprintf(hover, sizeof(hover), "%s", player_name);
-        else
-            snprintf(hover, sizeof(hover), "%s (%s)", player_name, state_name);
-        cJSON_AddStringToObject(assets, "large_image", icon ? icon : state_lower);
-        cJSON_AddStringToObject(assets, "large_text", hover);
+        large_image = icon ? icon : state_lower;
     }
+    cJSON_AddStringToObject(assets, "large_image", large_image);
+    cJSON_AddStringToObject(assets, "large_text", large_text ? large_text : "");
     free(override_image);
     free(uploaded_art);
 }
@@ -237,7 +287,7 @@ static cJSON *build_activity(App *app, const Player *player, const Metadata *met
         ? format_timestamp(metadata->length_us) : xstrdup("N/A");
     repl_set(&replacements, "position", position_text, 1);
     repl_set(&replacements, "length", length_text, 1);
-    repl_set(&replacements, "player", player->name, 1);
+    repl_set(&replacements, "player", player_display_name(player), 1);
     repl_set(&replacements, "state", playback_status_name(player->status), 1);
     free(position_text);
     free(length_text);
@@ -282,7 +332,16 @@ static cJSON *build_activity(App *app, const Player *player, const Metadata *met
         state_fmt = config_opt_str(config, "state_paused", "{state} [{bar}] {percent}%");
     char *state = format_template(&replacements, state_fmt, DRP_FIELD_MAX);
 
+    /* Discord shows this caption on the line below the state/progress bar. */
+    const char *large_text_fmt = config_player_str(config, player->name,
+                                                  "large_image_text",
+                                                  "{artist} | {player}");
+    char *large_text = format_template(&replacements, large_text_fmt, DRP_FIELD_MAX);
+
     cJSON *activity = cJSON_CreateObject();
+    /* Discord activity type 2 = Listening, so the details field is shown as
+       the track being listened to instead of a game being played. */
+    cJSON_AddNumberToObject(activity, "type", 2);
     cJSON_AddStringToObject(activity, "details", details);
     cJSON_AddStringToObject(activity, "state", state);
     free(details);
@@ -302,7 +361,8 @@ static cJSON *build_activity(App *app, const Player *player, const Metadata *met
         }
     }
 
-    add_assets(activity, player->name, player, metadata, config);
+    add_assets(activity, player->name, player, metadata, config, large_text);
+    free(large_text);
     repl_free(&replacements);
     return activity;
 }

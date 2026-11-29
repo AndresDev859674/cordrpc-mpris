@@ -30,12 +30,16 @@ static void test_config(void)
           strcmp(config_global_str(&config, "log_level", ""), "WARNING") == 0);
     CHECK(config_opt_bool(&config, "show_paused", false));
     CHECK(!config_opt_bool(&config, "show_stopped", true));
+    CHECK(strcmp(config_opt_str(&config, "details", ""), "{title}") == 0);
     CHECK(strcmp(config_opt_str(&config, "state_playing", ""),
+                 "{state} {bar} {percent}%") == 0);
+    CHECK(strcmp(config_opt_str(&config, "state_paused", ""),
                  "{state} {bar} {percent}%") == 0);
     CHECK(config_opt_int(&config, "progress_bar_width", 0) == 10);
     CHECK(config_opt_bool(&config, "upload_images", false));
     CHECK(strstr(config_opt_str(&config, "large_image", ""), "text=MPRIS") != NULL);
-    CHECK(strcmp(config_opt_str(&config, "large_image_text", ""), "MPRIS") == 0);
+    CHECK(strcmp(config_opt_str(&config, "large_image_text", ""),
+                 "{artist} | {player}") == 0);
     CHECK(strcmp(config_opt_str(&config, "large_image_mode", ""), "fallback") == 0);
     CHECK(config_player_bool(&config, "Spotify", "ignore", false));
     CHECK(!config_player_bool(&config, "mpv", "ignore", true));
