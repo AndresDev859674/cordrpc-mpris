@@ -20,6 +20,8 @@ v1.0.0 (2026-11-29)
   `Artist | Player` on the caption line below the progress bar
 * Added a configurable `activity_name` so the header reads
   `Listening to <track> (mpris2)` instead of `Media (mpris2)`
+* Replaced the text progress bar with Discord's native bar: presence now sends
+  both `timestamps.start` and `timestamps.end` while playing
 * Added generic MPRIS metadata placeholders and a title length limit
 * Fixed player prioritization so the last active player wins within a group
 * Configuration now merges user values with built-in defaults and reloads

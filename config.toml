@@ -14,9 +14,6 @@ reconnect_wait = 1
 show_paused = true
 # Whether to show status for previously active and now stopped player.
 show_stopped = false
-# Available values are: "elapsed", "remaining" or "none".
-show_time = "elapsed"
-
 # Show album art as the large image. HTTP(S) covers are used directly;
 # local covers are uploaded to image_host. Disable this if you do not want
 # local cover files sent to the configured image host.
@@ -34,11 +31,12 @@ max_title_len = 64
 # Name shown after "Listening to" in Discord.
 activity_name = "{title} (mpris2)"
 details = "{title}"
-state_playing = "{state} {bar} {percent}%"
-state_paused = "{state} {bar} {percent}%"
+state_playing = "{state}"
+state_paused = "{state}"
 state_stopped = "{state}"
 
-# Compact text progress bar shown in the state field when position and length exist.
+# Optional legacy text bar for custom state templates. Discord's native
+# progress bar uses start/end timestamps and is enabled by default.
 progress_bar = true
 progress_bar_width = 10
 progress_bar_filled = "━"

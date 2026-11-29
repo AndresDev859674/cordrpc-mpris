@@ -327,9 +327,9 @@ static cJSON *build_activity(App *app, const Player *player, const Metadata *met
 
     const char *state_fmt = config_opt_str(config, "state_stopped", "{state}");
     if (have_progress && player->status == PLAYBACK_PLAYING)
-        state_fmt = config_opt_str(config, "state_playing", "{state} [{bar}] {percent}%");
+        state_fmt = config_opt_str(config, "state_playing", "{state}");
     else if (have_progress && player->status == PLAYBACK_PAUSED)
-        state_fmt = config_opt_str(config, "state_paused", "{state} [{bar}] {percent}%");
+        state_fmt = config_opt_str(config, "state_paused", "{state}");
     char *state = format_template(&replacements, state_fmt, DRP_FIELD_MAX);
 
     /* Discord shows this caption on the line below the state/progress bar. */
@@ -354,16 +354,12 @@ static cJSON *build_activity(App *app, const Player *player, const Metadata *met
 
     cJSON *timestamps = cJSON_AddObjectToObject(activity, "timestamps");
     if (have_progress && player->status == PLAYBACK_PLAYING) {
-        const char *show_time = config_player_str(config, player->name, "show_time", "elapsed");
+        /* Discord draws its native progress bar from both timestamps. */
         double now = (double)now_millis() / 1000.0;
         double start = now - (double)position_us / 1e6;
-        if (strcmp(show_time, "elapsed") == 0) {
-            cJSON_AddNumberToObject(timestamps, "start", (double)(int64_t)start);
-        } else if (strcmp(show_time, "remaining") == 0) {
-            cJSON_AddNumberToObject(timestamps, "end",
-                                    (double)(int64_t)(start +
-                                    (double)metadata->length_us / 1e6));
-        }
+        double end = start + (double)metadata->length_us / 1e6;
+        cJSON_AddNumberToObject(timestamps, "start", (double)(int64_t)start);
+        cJSON_AddNumberToObject(timestamps, "end", (double)(int64_t)end);
     }
 
     add_assets(activity, player->name, player, metadata, config, large_text);

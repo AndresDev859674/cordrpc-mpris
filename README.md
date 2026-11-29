@@ -15,8 +15,8 @@ This is a C implementation: no Python runtime or Python packages are needed.
 - Automatic player selection with per-player overrides
 - Discord's **Listening** activity type, with the track in the `details` field
 - Artist, title, album, position and duration in the presence fields
-- A live **text progress bar** and percentage while a track is playing
-- Elapsed or remaining time via Discord's timestamps
+- Discord's **native progress bar**, driven by `timestamps.start` and
+  `timestamps.end` while a track is playing
 - Album covers from `mpris:artUrl`; local covers are uploaded to an image host
   by default
 - A configurable fallback large icon when no cover exists; an HTTP(S) URL works
@@ -104,35 +104,36 @@ support these placeholders:
 | `{length}` | track length as `m:ss` |
 | `{state}` | `Playing`, `Paused`, `Stopped` or `Unknown` |
 | `{player}` | friendly player name (e.g. `VLC Media Player`) |
-| `{bar}` / `{progress}` | text progress bar |
-| `{percent}` | playback percentage (without `%`) |
+| `{bar}` / `{progress}` | legacy text bar (optional, not used by default) |
+| `{percent}` | playback percentage (optional, not used by default) |
 
 Any MPRIS metadata key can also be used with `:` replaced by `_`, for example
 `{xesam_url}`.
 
 By default, `details` contains only the title. Discord renders
-`large_image_text` as the caption directly below the progress bar, so the
-artist and player name live there:
+`large_image_text` as the caption directly below the native progress bar, so
+the artist and player name live there:
 
 ```toml
 [options]
 activity_name = "{title} (mpris2)"
 details = "{title}"
-state_playing = "{state} {bar} {percent}%"
+state_playing = "{state}"
 large_image_text = "{artist} | {player}"
 ```
 
-Example with a compact progress display:
+The progress bar is native to Discord: while playing, the presence sends both
+timestamps and Discord draws the bar:
 
-```toml
-[options]
-details = "{artist} - {title}"
-state_playing = "{bar} {percent}% of {length}"
-progress_bar_width = 12
-progress_bar_filled = "="
-progress_bar_empty = " "
-progress_bar_head = ">"
+```json
+"timestamps": {
+  "start": 1732906800,
+  "end": 1732907015
+}
 ```
+
+The old `{bar}` / `{percent}` placeholders and `progress_bar_*` options remain
+available only if you explicitly want a custom text bar in a state template.
 
 ### Large icon
 

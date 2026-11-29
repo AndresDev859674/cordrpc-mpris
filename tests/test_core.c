@@ -33,10 +33,8 @@ static void test_config(void)
     CHECK(strcmp(config_opt_str(&config, "activity_name", ""),
                  "{title} (mpris2)") == 0);
     CHECK(strcmp(config_opt_str(&config, "details", ""), "{title}") == 0);
-    CHECK(strcmp(config_opt_str(&config, "state_playing", ""),
-                 "{state} {bar} {percent}%") == 0);
-    CHECK(strcmp(config_opt_str(&config, "state_paused", ""),
-                 "{state} {bar} {percent}%") == 0);
+    CHECK(strcmp(config_opt_str(&config, "state_playing", ""), "{state}") == 0);
+    CHECK(strcmp(config_opt_str(&config, "state_paused", ""), "{state}") == 0);
     CHECK(config_opt_int(&config, "progress_bar_width", 0) == 10);
     CHECK(config_opt_bool(&config, "upload_images", false));
     CHECK(strstr(config_opt_str(&config, "large_image", ""), "text=MPRIS") != NULL);
